@@ -123,7 +123,7 @@ self.addEventListener('sync', (event) => {
 self.addEventListener('push', (event) => {
   let data = {
     title: 'yappy',
-    body: 'You have a new encrypted message',
+    body: 'You have a new message',
     url: '/',
   }
 

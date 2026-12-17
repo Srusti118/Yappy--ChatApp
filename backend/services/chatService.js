@@ -233,14 +233,16 @@ export async function createAndBroadcastMessage({
         ? `${senderName} in ${conversation.name || 'Group'}`
         : senderName
       const body = isEncrypted
-        ? 'Sent an encrypted message'
+        ? 'Sent a new message'
         : fallbackPreview || 'Sent an attachment'
 
       sendPushToUser(memberId, {
         title,
         body,
         url: `/?chat=${conversation._id.toString()}`,
-      }).catch(() => {})
+      }).catch((err) => {
+        console.error('[Push] Failed to notify offline user:', err.message)
+      })
     }
   }
 

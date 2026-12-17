@@ -1,9 +1,11 @@
 import { v2 as cloudinary } from 'cloudinary'
 
+const isRealValue = (val) => Boolean(val && !String(val).trim().startsWith('your_'))
+
 const isCloudinaryConfigured = Boolean(
-  process.env.CLOUDINARY_CLOUD_NAME &&
-  process.env.CLOUDINARY_API_KEY &&
-  process.env.CLOUDINARY_API_SECRET
+  isRealValue(process.env.CLOUDINARY_CLOUD_NAME) &&
+  isRealValue(process.env.CLOUDINARY_API_KEY) &&
+  isRealValue(process.env.CLOUDINARY_API_SECRET)
 )
 
 if (isCloudinaryConfigured) {

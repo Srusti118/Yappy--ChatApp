@@ -61,6 +61,8 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ memberId, isAdmin }),
     }),
+  deleteConversation: (id) =>
+    request(`/api/conversations/${id}`, { method: 'DELETE' }),
   markConversationRead: (id) =>
     request(`/api/conversations/${id}/read`, { method: 'POST' }),
 
@@ -112,10 +114,10 @@ export const api = {
           if (xhr.status >= 200 && xhr.status < 300) {
             resolve(parsed.file)
           } else {
-            reject(new Error(parsed.error || 'Upload failed'))
+            reject(new Error(parsed.error || `Upload failed (${xhr.status})`))
           }
         } catch {
-          reject(new Error('Upload failed'))
+          reject(new Error(`Upload failed (${xhr.status})`))
         }
       }
 

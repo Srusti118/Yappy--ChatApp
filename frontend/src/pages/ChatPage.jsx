@@ -34,6 +34,7 @@ import ThemeContext from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../services/api'
 import { connectSocket, getSocket } from '../services/socket'
+import { subscribeUserToPush } from '../services/pushService'
 import { useChatStore } from '../store/useChatStore'
 import { useCallStore } from '../store/useCallStore'
 import { YappyLogo } from '../components/YappyLogo'
@@ -152,6 +153,9 @@ export default function ChatPage() {
     loadDirectoryUsers()
     refreshOfflineQueueCount()
     loadCallHistory()
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      subscribeUserToPush().catch(() => {})
+    }
 
     // Auto-connect invited user to the person who invited them
     try {
@@ -480,7 +484,7 @@ export default function ChatPage() {
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
-      <div className="h-screen w-screen overflow-hidden bg-[#f8f7fc] dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex">
+      <div className="h-dvh w-full overflow-hidden bg-[#f8f7fc] dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex">
         {/* Toast Banner */}
         {toast && (
           <div className="fixed top-4 right-4 z-50 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold shadow-xl">
@@ -490,12 +494,12 @@ export default function ChatPage() {
 
         {/* ── LEFT SIDEBAR ── */}
         <aside
-          className={`w-full md:w-80 lg:w-[340px] shrink-0 bg-white dark:bg-gray-900 border-r border-[#f1eef7] dark:border-gray-800 flex flex-col ${
+          className={`w-full md:w-80 lg:w-[340px] min-w-0 h-full shrink-0 bg-white dark:bg-gray-900 border-r border-[#f1eef7] dark:border-gray-800 flex flex-col ${
             activeConversationId ? 'hidden md:flex' : 'flex'
           }`}
         >
           {/* Brand + Invite + Compose Header */}
-          <div className="px-5 pt-5 pb-3 flex items-center justify-between">
+          <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-3 flex items-center justify-between">
             <YappyLogo size="sm" />
             <div className="flex items-center gap-1.5">
               <button
@@ -786,7 +790,7 @@ export default function ChatPage() {
 
         {/* ── RIGHT CHAT PANE ── */}
         <main
-          className={`flex-1 flex flex-col bg-[#fcfbfe] dark:bg-gray-950 relative ${
+          className={`flex-1 min-w-0 h-full flex flex-col bg-[#fcfbfe] dark:bg-gray-950 relative ${
             activeConversationId ? 'flex' : 'hidden md:flex'
           }`}
           onDragOver={(e) => {
@@ -818,11 +822,11 @@ export default function ChatPage() {
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-5">
               <YappyLogo size="lg" showTagline />
               <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md leading-relaxed">
-                Select a conversation or start a new encrypted chat, group conversation, or peer-to-peer WebRTC voice/video call.
+                Select a conversation or start a new chat, group conversation, or voice/video call.
               </p>
               <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900 text-xs font-semibold text-purple-700 dark:text-purple-300">
                 <Lock className="w-3.5 h-3.5" />
-                ECDH (P-256) + AES-GCM (256-bit) End-to-End Encrypted
+                Private & Secure Messaging
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -845,12 +849,12 @@ export default function ChatPage() {
           ) : (
             <>
               {/* Chat Header */}
-              <header className="h-18 px-4 sm:px-6 bg-white dark:bg-gray-900 border-b border-[#f1eef7] dark:border-gray-800 flex items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
+              <header className="min-h-16 sm:h-18 px-3 sm:px-6 py-2.5 sm:py-0 bg-white dark:bg-gray-900 border-b border-[#f1eef7] dark:border-gray-800 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+                <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                   <button
                     type="button"
                     onClick={() => openConversation(null, currentUser.id)}
-                    className="md:hidden p-2 -ml-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
+                    className="md:hidden p-1.5 sm:p-2 -ml-1 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer shrink-0"
                     aria-label="Back to chats"
                   >
                     <ArrowLeft className="w-5 h-5" />
@@ -863,7 +867,7 @@ export default function ChatPage() {
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <h2 className="text-base font-extrabold text-gray-900 dark:text-white truncate">
+                      <h2 className="text-sm sm:text-base font-extrabold text-gray-900 dark:text-white truncate">
                         {activeDisplay.title}
                       </h2>
                       <Lock
@@ -901,7 +905,7 @@ export default function ChatPage() {
                 </div>
 
                 {/* Call & Info Controls */}
-                <div className="flex items-center gap-1.5 sm:gap-2">
+                <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -966,15 +970,15 @@ export default function ChatPage() {
 
               {/* In-Chat Search Bar */}
               {chatSearchOpen && (
-                <div className="px-6 py-2.5 bg-white dark:bg-gray-900 border-b border-[#f1eef7] dark:border-gray-800 flex items-center gap-2">
-                  <Search className="w-4 h-4 text-gray-400" />
+                <div className="px-3 sm:px-6 py-2.5 bg-white dark:bg-gray-900 border-b border-[#f1eef7] dark:border-gray-800 flex items-center gap-2">
+                  <Search className="w-4 h-4 text-gray-400 shrink-0" />
                   <input
                     type="text"
                     autoFocus
                     value={chatSearchQuery}
                     onChange={(e) => setChatSearchQuery(e.target.value)}
                     placeholder="Search decrypted messages in this chat..."
-                    className="flex-1 text-sm bg-transparent focus:outline-none"
+                    className="flex-1 min-w-0 text-sm bg-transparent focus:outline-none"
                   />
                   {chatSearchQuery && (
                     <span className="text-xs text-gray-400">
@@ -996,7 +1000,7 @@ export default function ChatPage() {
 
               {/* Pinned Message Banner */}
               {latestPinned && (
-                <div className="px-6 py-2 bg-purple-50/70 dark:bg-purple-950/20 border-b border-purple-100 dark:border-purple-900/40 flex items-center justify-between text-xs">
+                <div className="px-3 sm:px-6 py-2 bg-purple-50/70 dark:bg-purple-950/20 border-b border-purple-100 dark:border-purple-900/40 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <Pin className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                     <span className="font-bold text-purple-700 dark:text-purple-300 shrink-0">
@@ -1017,7 +1021,7 @@ export default function ChatPage() {
               )}
 
               {/* Message Feed */}
-              <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-4">
+              <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-8 py-4 sm:py-6 space-y-3 sm:space-y-4">
                 {filteredMessages.map((msg, idx) => {
                   const prev = filteredMessages[idx - 1]
                   const showDate =
@@ -1087,7 +1091,7 @@ export default function ChatPage() {
 
               {/* Reply / Edit / Attachment Previews */}
               {(replyTarget || editTarget || pendingAttachments.length > 0 || uploadProgress !== null) && (
-                <div className="px-4 sm:px-6 py-2.5 bg-white dark:bg-gray-900 border-t border-[#f1eef7] dark:border-gray-800 space-y-2">
+                <div className="px-3 sm:px-6 py-2.5 bg-white dark:bg-gray-900 border-t border-[#f1eef7] dark:border-gray-800 space-y-2 shrink-0">
                   {replyTarget && (
                     <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/30 border-l-4 border-purple-600 text-xs">
                       <div className="min-w-0">
@@ -1110,11 +1114,11 @@ export default function ChatPage() {
 
                   {editTarget && (
                     <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 text-xs">
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-bold text-amber-700 dark:text-amber-300">
                           Editing message
                         </p>
-                        <p className="text-gray-500 truncate max-w-md">
+                        <p className="text-gray-500 truncate max-w-full sm:max-w-md">
                           {editTarget.decryptedText}
                         </p>
                       </div>
@@ -1180,9 +1184,9 @@ export default function ChatPage() {
               )}
 
               {/* Bottom Composer */}
-              <footer className="px-4 sm:px-6 py-3.5 bg-white dark:bg-gray-900 border-t border-[#f1eef7] dark:border-gray-800 relative">
+              <footer className="px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white dark:bg-gray-900 border-t border-[#f1eef7] dark:border-gray-800 relative shrink-0">
                 {showEmojiPicker && (
-                  <div className="absolute bottom-20 right-16 z-30 p-3 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-xl grid grid-cols-8 gap-1.5">
+                  <div className="absolute bottom-18 right-3 sm:right-16 z-30 p-3 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-xl grid grid-cols-8 gap-1 sm:gap-1.5 max-w-[calc(100vw-1.5rem)]">
                     {EMOJI_PALETTE.map((emoji) => (
                       <button
                         key={emoji}
@@ -1200,7 +1204,7 @@ export default function ChatPage() {
                   ref={fileInputRef}
                   type="file"
                   multiple
-                  accept="image/*,video/*,audio/*,.pdf,.txt,.zip"
+                  accept="image/*,video/*,audio/*,.pdf,.txt,.csv,.zip,.doc,.docx"
                   className="hidden"
                   onChange={(e) => {
                     handleFileUpload(e.target.files)
@@ -1217,7 +1221,7 @@ export default function ChatPage() {
                     }}
                   />
                 ) : (
-                  <form onSubmit={handleSend} className="flex items-center gap-2.5">
+                  <form onSubmit={handleSend} className="flex items-center gap-2 sm:gap-2.5">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
@@ -1227,18 +1231,18 @@ export default function ChatPage() {
                       <Plus className="w-5 h-5" />
                     </button>
 
-                    <div className="flex-1 flex items-center gap-2 px-4 py-2 rounded-full bg-[#f8f7fc] dark:bg-gray-800 border border-[#ece8f7] dark:border-gray-700 focus-within:ring-2 focus-within:ring-purple-500/40">
+                    <div className="flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#f8f7fc] dark:bg-gray-800 border border-[#ece8f7] dark:border-gray-700 focus-within:ring-2 focus-within:ring-purple-500/40">
                       <input
                         type="text"
                         value={text}
                         onChange={(e) => handleInputChange(e.target.value)}
                         placeholder="Type a message..."
-                        className="flex-1 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none"
+                        className="flex-1 min-w-0 bg-transparent text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                        className="text-gray-400 hover:text-purple-600 cursor-pointer"
+                        className="text-gray-400 hover:text-purple-600 shrink-0 cursor-pointer"
                         title="Emoji"
                       >
                         <Smile className="w-5 h-5" />
@@ -1250,7 +1254,7 @@ export default function ChatPage() {
                             setIsRecordingVoice(true)
                             emitTyping(true, 'recording')
                           }}
-                          className="text-gray-400 hover:text-purple-600 cursor-pointer"
+                          className="text-gray-400 hover:text-purple-600 shrink-0 cursor-pointer"
                           title="Record Voice Note"
                         >
                           <Mic className="w-5 h-5" />
@@ -1261,7 +1265,7 @@ export default function ChatPage() {
                     <button
                       type="submit"
                       disabled={!text.trim() && pendingAttachments.length === 0}
-                      className="w-11 h-11 rounded-full bg-purple-600 hover:bg-purple-700 disabled:opacity-45 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20 transition-all active:scale-95 cursor-pointer"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-purple-600 hover:bg-purple-700 disabled:opacity-45 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20 transition-all active:scale-95 cursor-pointer"
                       title="Send"
                     >
                       <Send className="w-4.5 h-4.5 ml-0.5" />
@@ -1289,7 +1293,7 @@ export default function ChatPage() {
         {/* Invite Friend Modal */}
         {inviteOpen && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-gray-900 rounded-3xl w-full max-w-md p-6 space-y-5 shadow-2xl border border-gray-200 dark:border-gray-800">
+            <div className="bg-white dark:bg-gray-900 rounded-3xl w-full max-w-md p-4 sm:p-6 space-y-5 shadow-2xl border border-gray-200 dark:border-gray-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center">
@@ -1319,7 +1323,7 @@ export default function ChatPage() {
                   readOnly
                   value={inviteUrl}
                   onClick={(e) => e.target.select()}
-                  className="flex-1 bg-transparent text-xs font-mono text-gray-700 dark:text-gray-200 focus:outline-none"
+                  className="flex-1 min-w-0 bg-transparent text-xs font-mono text-gray-700 dark:text-gray-200 focus:outline-none"
                 />
                 <button
                   type="button"

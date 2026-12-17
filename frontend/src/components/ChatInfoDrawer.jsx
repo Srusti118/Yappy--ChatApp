@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
   X,
-  Lock,
-  ShieldCheck,
   Pin,
   Phone,
   Video,
@@ -15,9 +13,9 @@ import {
   LogOut,
   MonitorUp,
   Edit2,
+  Trash2,
 } from 'lucide-react'
 import { api } from '../services/api'
-import { computeSafetyNumber } from '../services/cryptoService'
 import { useAuth } from '../context/AuthContext'
 import { useChatStore } from '../store/useChatStore'
 import { useCallStore } from '../store/useCallStore'
@@ -31,15 +29,16 @@ export function ChatInfoDrawer({
   onSelectMedia,
 }) {
   const { currentUser } = useAuth()
-  const { upsertConversation, showToast } = useChatStore()
+  const { upsertConversation, deleteConversation, showToast } = useChatStore()
   const { callHistory, loadCallHistory } = useCallStore()
 
-  const [safetyNumber, setSafetyNumber] = useState('')
   const [editingGroup, setEditingGroup] = useState(false)
   const [groupName, setGroupName] = useState('')
   const [groupDesc, setGroupDesc] = useState('')
   const [addingMembers, setAddingMembers] = useState(false)
   const [candidateUsers, setCandidateUsers] = useState([])
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [deletingChat, setDeletingChat] = useState(false)
 
   const peer = !conversation?.isGroup
     ? (conversation?.memberProfiles || []).find((m) => m.id !== currentUser?.id) ||
@@ -51,25 +50,31 @@ export function ChatInfoDrawer({
     loadCallHistory()
   }, [open, loadCallHistory])
 
-  useEffect(() => {
-    let active = true
-    if (peer?.publicKeyJwk && currentUser?.publicKeyJwk) {
-      computeSafetyNumber(currentUser.publicKeyJwk, peer.publicKeyJwk).then((num) => {
-        if (active) setSafetyNumber(num)
-      })
-    }
-    return () => {
-      active = false
-    }
-  }, [peer?.publicKeyJwk, currentUser?.publicKeyJwk])
-
-  const displayedSafetyNumber =
-    peer?.publicKeyJwk && currentUser?.publicKeyJwk ? safetyNumber : ''
-
   if (!open || !conversation) return null
 
   const isAdmin =
     conversation.isGroup && (conversation.admins || []).includes(currentUser?.id)
+  const canDeleteChat = !conversation.isGroup || isAdmin
+  const confirmDelete = confirmDeleteId === conversation.id
+
+  const handleClose = () => {
+    setConfirmDeleteId(null)
+    onClose()
+  }
+
+  const handleDeleteChat = async () => {
+    setDeletingChat(true)
+    try {
+      await deleteConversation(conversation.id)
+      setConfirmDeleteId(null)
+      onClose()
+      showToast('Chat deleted', 'info')
+    } catch (err) {
+      showToast(err.message || 'Failed to delete chat', 'error')
+    } finally {
+      setDeletingChat(false)
+    }
+  }
   const pinnedMsgs = messages.filter((m) => m.isPinned && !m.deletedForEveryone)
   const mediaAttachments = messages
     .filter((m) => !m.deletedForEveryone && m.attachments?.length > 0)
@@ -155,7 +160,7 @@ export function ChatInfoDrawer({
         </h3>
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -230,33 +235,6 @@ export function ChatInfoDrawer({
                 </button>
               </div>
             </form>
-          )}
-        </div>
-
-        {/* E2EE Card */}
-        <div className="p-4 rounded-2xl bg-purple-50/60 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-2">
-          <div className="flex items-center gap-2 text-purple-700 dark:text-purple-300">
-            <ShieldCheck className="w-4.5 h-4.5 shrink-0" />
-            <span className="text-xs font-extrabold uppercase tracking-wider">
-              End-to-End Encrypted
-            </span>
-          </div>
-          <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-            Messages use client-side Web Crypto API with <strong>ECDH (P-256)</strong> key exchange and <strong>AES-GCM (256-bit)</strong> encryption. JWK keys remain in IndexedDB.
-          </p>
-          {displayedSafetyNumber && (
-            <div className="pt-1">
-              <p className="text-[10px] font-bold uppercase text-gray-400">Safety Number</p>
-              <p className="font-mono text-xs font-bold text-purple-700 dark:text-purple-300 tracking-wider mt-0.5">
-                {displayedSafetyNumber}
-              </p>
-            </div>
-          )}
-          {peer?.keyFingerprint && (
-            <p className="text-[11px] font-mono text-gray-500 flex items-center gap-1">
-              <Lock className="w-3 h-3 text-emerald-500" />
-              Peer Key: {peer.keyFingerprint}
-            </p>
           )}
         </div>
 
@@ -456,6 +434,45 @@ export function ChatInfoDrawer({
             </div>
           )}
         </div>
+
+        {/* Delete Chat */}
+        {canDeleteChat && (
+          <div className="pt-2 border-t border-[#f3f0f7] dark:border-gray-800">
+            {!confirmDelete ? (
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteId(conversation.id)}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 text-xs font-bold hover:bg-red-50 dark:hover:bg-red-950/20 cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" /> Delete Chat
+              </button>
+            ) : (
+              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 space-y-2.5">
+                <p className="text-xs font-semibold text-red-700 dark:text-red-300 text-center">
+                  Delete this chat and all its messages for everyone?
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={deletingChat}
+                    onClick={() => setConfirmDeleteId(null)}
+                    className="flex-1 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-bold text-gray-600 dark:text-gray-300 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingChat}
+                    onClick={handleDeleteChat}
+                    className="flex-1 py-2 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                  >
+                    {deletingChat ? 'Deleting...' : 'Delete'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

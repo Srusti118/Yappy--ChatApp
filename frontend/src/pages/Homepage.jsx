@@ -13,7 +13,7 @@ function HomePage() {
         <div className="relative z-10 max-w-2xl space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 text-white text-xs font-bold backdrop-blur-sm">
             <ShieldCheck className="w-4 h-4" />
-            End-to-End Encrypted Real-Time Messaging & Calling
+            Private Real-Time Messaging & Calling
           </div>
 
           <div className="bg-white/95 dark:bg-gray-900/95 w-fit px-5 py-3 rounded-2xl shadow-lg">
@@ -21,10 +21,10 @@ function HomePage() {
           </div>
 
           <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
-            Private chats, crystal-clear WebRTC calls, offline-first PWA.
+            Private chats, crystal-clear calls, and offline support.
           </h1>
           <p className="text-sm md:text-base text-purple-100 leading-relaxed">
-            Built with client-side ECDH (P-256) + AES-GCM (256-bit) encryption, peer-to-peer voice, video & screen sharing, real-time Socket.IO messaging, and IndexedDB offline sync.
+            Built for private messaging, voice and video calls, screen sharing, and instant real-time sync even on unstable connections.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -56,10 +56,10 @@ function HomePage() {
             <Lock className="w-5 h-5" />
           </div>
           <h2 className="text-base font-extrabold text-gray-900 dark:text-gray-100">
-            Zero-Knowledge E2EE
+            Private Messaging
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-            Web Crypto API with ECDH (P-256) key exchange and AES-GCM (256-bit) ciphers. Serialized JWK keys remain in IndexedDB so plaintext never leaves your device.
+            Your conversations stay private between you and the people you talk to.
           </p>
         </div>
 
@@ -68,10 +68,10 @@ function HomePage() {
             <Video className="w-5 h-5" />
           </div>
           <h2 className="text-base font-extrabold text-gray-900 dark:text-gray-100">
-            WebRTC Calls & Screen Share
+            Voice, Video & Screen Share
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-            Peer-to-peer audio calls, video calls, and screen sharing over WebRTC with Socket.IO signaling, synchronized mic/camera toggles, and local call history logging.
+            Instant audio calls, video calls, and screen sharing with synchronized mic and camera controls.
           </p>
         </div>
 
@@ -80,10 +80,10 @@ function HomePage() {
             <WifiOff className="w-5 h-5" />
           </div>
           <h2 className="text-base font-extrabold text-gray-900 dark:text-gray-100">
-            Offline-First PWA & Push
+            Offline Sync & Notifications
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-            IndexedDB message queueing, Background Sync on reconnect, Better Auth 30-day sessions with local caching, and VAPID Web Push notifications.
+            Queue messages offline and sync automatically when reconnected, with instant push notifications.
           </p>
         </div>
       </div>

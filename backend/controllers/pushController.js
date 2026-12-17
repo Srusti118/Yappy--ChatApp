@@ -2,8 +2,11 @@ import webpush from 'web-push'
 import PushSubscription from '../models/pushSubscriptionModel.js'
 import AppError from '../utils/AppError.js'
 
+const isRealValue = (val) => Boolean(val && !String(val).trim().startsWith('your_'))
+
 const isVapidConfigured = Boolean(
-  process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
+  isRealValue(process.env.VAPID_PUBLIC_KEY) &&
+  isRealValue(process.env.VAPID_PRIVATE_KEY)
 )
 
 if (isVapidConfigured) {
@@ -16,7 +19,7 @@ if (isVapidConfigured) {
 
 export async function getVapidPublicKey(req, res) {
   const publicKey = process.env.VAPID_PUBLIC_KEY
-  if (!publicKey) {
+  if (!isVapidConfigured || !publicKey) {
     throw new AppError('VAPID public key not configured on server', 500)
   }
   res.json({ publicKey })
@@ -84,6 +87,8 @@ export async function sendPushToUser(userId, payloadObj) {
       } catch (error) {
         if (error.statusCode === 410 || error.statusCode === 404) {
           await PushSubscription.findByIdAndDelete(sub._id)
+        } else {
+          console.error('[Push] Delivery failed:', error.statusCode || '', error.message)
         }
       }
     })

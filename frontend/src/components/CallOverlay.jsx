@@ -108,7 +108,7 @@ export function CallOverlay() {
             </h3>
             <p className="text-xs text-gray-400 mt-1 flex items-center justify-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              Peer-to-peer WebRTC encrypted media
+              Private peer-to-peer call
             </p>
           </div>
           <div className="flex items-center justify-center gap-6 pt-2">

@@ -99,8 +99,8 @@ function LoginPage({ defaultSignup = true }) {
   }
 
   return (
-    <div className="min-h-[82vh] flex items-center justify-center px-4 py-8">
-      <div className="bg-white dark:bg-gray-800 border border-[#f1eef7] dark:border-gray-700 rounded-3xl shadow-[0_12px_40px_-15px_rgba(124,58,237,0.14)] p-8 w-full max-w-md space-y-6">
+    <div className="min-h-[82vh] flex items-center justify-center px-3 sm:px-4 py-6 sm:py-8">
+      <div className="bg-white dark:bg-gray-800 border border-[#f1eef7] dark:border-gray-700 rounded-3xl shadow-[0_12px_40px_-15px_rgba(124,58,237,0.14)] p-5 sm:p-8 w-full max-w-md space-y-5 sm:space-y-6">
         <div className="flex flex-col items-center text-center space-y-3">
           <YappyLogo size="lg" showTagline />
           {inviteId && (
@@ -113,12 +113,12 @@ function LoginPage({ defaultSignup = true }) {
           )}
           <div className="pt-1">
             <h1 className="text-xl font-extrabold text-gray-900 dark:text-gray-100">
-              {isSignup ? 'Create your encrypted account' : 'Welcome back'}
+              {isSignup ? 'Create your account' : 'Welcome back'}
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
               {isSignup
-                ? 'Sign up so friends on yappy can find you and chat end-to-end encrypted'
-                : 'Sign in with 30-day persistent sessions'}
+                ? 'Sign up so friends on yappy can find you and start chatting'
+                : 'Sign in to continue yapping'}
             </p>
           </div>
         </div>

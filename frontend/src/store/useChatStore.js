@@ -1,11 +1,14 @@
 import { create } from 'zustand'
 import { api } from '../services/api'
 import { getSocket } from '../services/socket'
+import { showLocalMessageNotification } from '../services/pushService'
 import {
   addOfflineAction,
   cacheConversations,
   cacheMessages,
+  deleteCachedConversation,
   deleteCachedMessage,
+  deleteCachedMessagesByConversation,
   deleteOfflineAction,
   getCachedConversations,
   getCachedMessages,
@@ -43,6 +46,42 @@ async function decryptConversationPreview(currentUserId, conv) {
     ...conv,
     decryptedPreview: res.ok ? res.text : 'Encrypted message',
   }
+}
+
+function removeConversationLocally(set, conversationId) {
+  set((state) => {
+    const nextMessages = { ...state.messagesByConv }
+    delete nextMessages[conversationId]
+    return {
+      conversations: state.conversations.filter((c) => c.id !== conversationId),
+      activeConversationId:
+        state.activeConversationId === conversationId ? null : state.activeConversationId,
+      messagesByConv: nextMessages,
+    }
+  })
+  deleteCachedConversation(conversationId).catch(() => {})
+  deleteCachedMessagesByConversation(conversationId).catch(() => {})
+}
+
+function notifyIfAway({ conv, message, bodyText, currentUserId, activeConversationId }) {
+  if (!message || message.senderId === currentUserId) return
+  const isTabHidden = typeof document !== 'undefined' && document.hidden
+  if (activeConversationId === message.conversationId && !isTabHidden) return
+
+  const title = conv?.isGroup
+    ? `${message.senderName || 'Someone'} in ${conv.name || 'Group'}`
+    : message.senderName || 'yappy'
+
+  const body =
+    (bodyText && bodyText.trim()) ||
+    (message.attachments?.length > 0 ? 'Sent an attachment' : 'Sent a new message')
+
+  showLocalMessageNotification({
+    messageId: message.id,
+    title,
+    body,
+    url: `/?chat=${message.conversationId}`,
+  })
 }
 
 export const useChatStore = create((set, get) => ({
@@ -490,6 +529,11 @@ export const useChatStore = create((set, get) => ({
     }
   },
 
+  deleteConversation: async (conversationId) => {
+    await api.deleteConversation(conversationId)
+    removeConversationLocally(set, conversationId)
+  },
+
   toggleReaction: async (messageId, emoji) => {
     const socket = getSocket()
     if (socket?.connected) {
@@ -559,6 +603,14 @@ export const useChatStore = create((set, get) => ({
             messageId: rawMsg.id,
           })
         }
+
+        notifyIfAway({
+          conv,
+          message: dec,
+          bodyText: dec.decryptedText,
+          currentUserId: currentUser.id,
+          activeConversationId: get().activeConversationId,
+        })
       }
     }
 
@@ -585,6 +637,16 @@ export const useChatStore = create((set, get) => ({
         next.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
         return { conversations: next }
       })
+
+      if (message?.senderId && message.senderId !== currentUser.id) {
+        notifyIfAway({
+          conv: updated,
+          message: { ...message, conversationId },
+          bodyText: updated.decryptedPreview,
+          currentUserId: currentUser.id,
+          activeConversationId: get().activeConversationId,
+        })
+      }
     }
 
     const onDeliveredReceipt = ({ conversationId, messageId, userId, at }) => {
@@ -697,11 +759,7 @@ export const useChatStore = create((set, get) => ({
     }
 
     const onConversationRemoved = ({ conversationId }) => {
-      set((state) => ({
-        conversations: state.conversations.filter((c) => c.id !== conversationId),
-        activeConversationId:
-          state.activeConversationId === conversationId ? null : state.activeConversationId,
-      }))
+      removeConversationLocally(set, conversationId)
     }
 
     const onUserKeyUpdated = ({ userId, publicKeyJwk, keyFingerprint }) => {

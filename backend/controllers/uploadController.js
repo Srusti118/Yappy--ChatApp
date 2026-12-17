@@ -23,7 +23,10 @@ function uploadBufferToCloudinary(buffer, folder, resourceType) {
         resource_type: resourceType === 'audio' ? 'video' : resourceType,
       },
       (error, result) => {
-        if (error) return reject(error)
+        if (error) {
+          const message = error.message || error.error?.message || 'Cloudinary upload failed'
+          return reject(new AppError(message, error.http_code || 502))
+        }
         resolve(result)
       }
     )

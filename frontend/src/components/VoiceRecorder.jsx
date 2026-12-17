@@ -1,6 +1,20 @@
 import { useState, useRef, useEffect } from 'react'
 import { Trash2, Send } from 'lucide-react'
 
+function getSupportedAudioMimeType() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+    return ''
+  }
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/ogg;codecs=opus',
+    'audio/ogg',
+    'audio/mp4',
+  ]
+  return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || ''
+}
+
 export function VoiceRecorder({ onSend, onCancel }) {
   const [seconds, setSeconds] = useState(0)
   const [error, setError] = useState('')
@@ -25,11 +39,11 @@ export function VoiceRecorder({ onSend, onCancel }) {
         }
         streamRef.current = stream
 
-        const mimeType = MediaRecorder.isTypeSupported('audio/webm')
-          ? 'audio/webm'
-          : 'audio/ogg'
-
-        const recorder = new MediaRecorder(stream, { mimeType })
+        const preferredMime = getSupportedAudioMimeType()
+        const recorder = preferredMime
+          ? new MediaRecorder(stream, { mimeType: preferredMime })
+          : new MediaRecorder(stream)
+        const resolvedMime = (recorder.mimeType || preferredMime || 'audio/webm').split(';')[0]
         mediaRecorderRef.current = recorder
         chunksRef.current = []
         samplesRef.current = []
@@ -59,15 +73,19 @@ export function VoiceRecorder({ onSend, onCancel }) {
           audioCtxRef.current?.close().catch(() => {})
           if (cancelledRef.current) return
 
-          const blob = new Blob(chunksRef.current, { type: mimeType })
+          const blob = new Blob(chunksRef.current, { type: resolvedMime })
           const rawSamples = samplesRef.current
           const normalizedWaveform =
             rawSamples.length > 0
               ? rawSamples.slice(0, 24)
               : [0.4, 0.7, 0.5, 0.8, 0.6, 0.9, 0.4, 0.7, 0.6, 0.5, 0.8, 0.4]
 
-          const ext = mimeType.includes('ogg') ? 'ogg' : 'webm'
-          const file = new File([blob], `voice-note-${Date.now()}.${ext}`, { type: mimeType })
+          const ext = resolvedMime.includes('mp4')
+            ? 'mp4'
+            : resolvedMime.includes('ogg')
+              ? 'ogg'
+              : 'webm'
+          const file = new File([blob], `voice-note-${Date.now()}.${ext}`, { type: resolvedMime })
           onSend({ file, duration: Math.max(1, secondsRef.current), waveform: normalizedWaveform })
         }
 

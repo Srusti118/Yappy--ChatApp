@@ -3,17 +3,21 @@ export function notFound(req, res, next) {
 }
 
 export function errorHandler(err, req, res, next) {
-  const statusCode = err.statusCode || 500
+  const isMulterError = err.name === 'MulterError'
+  const statusCode = isMulterError ? 400 : err.statusCode || 500
   const isProd = process.env.NODE_ENV === 'production'
 
   if (statusCode >= 500) {
     console.error('[API Error]', err)
   }
 
+  const multerMessage =
+    err.code === 'LIMIT_FILE_SIZE' ? 'File too large. Maximum size is 20 MB.' : err.message
+
   const message =
     isProd && statusCode >= 500
       ? 'Internal server error'
-      : err.message || 'Something went wrong'
+      : (isMulterError ? multerMessage : err.message) || 'Something went wrong'
 
   const response = { error: message }
   if (err.details && (!isProd || statusCode < 500)) {

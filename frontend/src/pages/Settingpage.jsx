@@ -1,11 +1,10 @@
 import { useContext, useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Camera, KeyRound, ShieldCheck, LogOut } from 'lucide-react'
+import { ArrowLeft, Camera, LogOut } from 'lucide-react'
 import ThemeContext from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
 import { useInstall } from '../context/InstallContext'
 import { api } from '../services/api'
-import { ensureIdentityKeys } from '../services/cryptoService'
 import { Avatar } from '../components/Avatar'
 import {
   subscribeUserToPush,
@@ -27,7 +26,6 @@ function SettingsPage() {
   const [profileMsg, setProfileMsg] = useState('')
   const [profileErr, setProfileErr] = useState('')
   const [avatarUploading, setAvatarUploading] = useState(false)
-  const [identityInfo, setIdentityInfo] = useState(null)
   const fileInputRef = useRef(null)
 
   const [password, setPassword] = useState('')
@@ -41,12 +39,6 @@ function SettingsPage() {
   const [pushLoading, setPushLoading] = useState(false)
   const [pushError, setPushError] = useState('')
   const [pushSuccess, setPushSuccess] = useState('')
-
-  useEffect(() => {
-    if (currentUser?.id) {
-      ensureIdentityKeys(currentUser.id).then(setIdentityInfo).catch(() => {})
-    }
-  }, [currentUser?.id])
 
   useEffect(() => {
     getSubscriptionState().then(setIsSubscribed).catch(() => {})
@@ -149,29 +141,28 @@ function SettingsPage() {
 
   const tabs = [
     { id: 'profile', label: 'Profile' },
-    { id: 'security', label: 'E2EE Keys' },
     { id: 'notifications', label: 'Notifications' },
     { id: 'general', label: 'Appearance & PWA' },
     { id: 'account', label: 'Account' },
   ]
 
   return (
-    <div className="max-w-5xl mx-auto px-4 md:px-6 py-8 space-y-6">
-      <div className="border-b border-[#f3f0f7] dark:border-gray-800 pb-5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 py-5 sm:py-8 space-y-6">
+      <div className="border-b border-[#f3f0f7] dark:border-gray-800 pb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <Link
             to="/"
-            className="p-2.5 rounded-xl border border-[#ece7f6] dark:border-gray-700 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-gray-800 transition-colors"
+            className="p-2.5 rounded-xl border border-[#ece7f6] dark:border-gray-700 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-gray-800 transition-colors shrink-0"
             title="Back to Chats"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-gray-100 tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-gray-100 tracking-tight">
               Settings
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Manage your profile, encryption keys, notifications, and app preferences
+              Manage your profile, notifications, and app preferences
             </p>
           </div>
         </div>
@@ -182,7 +173,7 @@ function SettingsPage() {
             await logout()
             navigate('/auth')
           }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 text-xs font-bold hover:bg-red-50 dark:hover:bg-red-950/20 cursor-pointer"
+          className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 text-xs font-bold hover:bg-red-50 dark:hover:bg-red-950/20 shrink-0 whitespace-nowrap cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           Sign Out
@@ -213,7 +204,7 @@ function SettingsPage() {
           {activeTab === 'profile' && (
             <form
               onSubmit={handleSaveProfile}
-              className="bg-white dark:bg-gray-800 border border-[#f3f0f7] dark:border-gray-700 rounded-2xl p-6 space-y-5"
+              className="bg-white dark:bg-gray-800 border border-[#f3f0f7] dark:border-gray-700 rounded-2xl p-4 sm:p-6 space-y-5"
             >
               <div className="flex items-center gap-5">
                 <div className="relative">
@@ -292,33 +283,6 @@ function SettingsPage() {
             </form>
           )}
 
-          {activeTab === 'security' && (
-            <div className="bg-white dark:bg-gray-800 border border-[#f3f0f7] dark:border-gray-700 rounded-2xl p-6 space-y-4">
-              <div className="flex items-center gap-2.5 text-purple-600 dark:text-purple-400">
-                <ShieldCheck className="w-5 h-5" />
-                <h2 className="text-lg font-extrabold text-gray-900 dark:text-white">
-                  End-to-End Encryption Keys
-                </h2>
-              </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                Yappy generates an <strong>ECDH (P-256)</strong> keypair inside your browser using the Web Crypto API and stores your private & derived <strong>AES-GCM (256-bit)</strong> keys as serialized JWK records in IndexedDB. Plaintext never leaves your device.
-              </p>
-
-              <div className="p-4 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-300">
-                  <KeyRound className="w-4 h-4" />
-                  Device Key Fingerprint
-                </div>
-                <p className="font-mono text-sm font-extrabold text-gray-900 dark:text-white tracking-wider">
-                  {identityInfo?.fingerprint || currentUser?.keyFingerprint || 'Generating...'}
-                </p>
-                <p className="text-[11px] text-gray-500">
-                  Storage: IndexedDB (`yappy-offline-db / keys`) • Session: Better Auth 30-day persistent cookie + local cache
-                </p>
-              </div>
-            </div>
-          )}
-
           {activeTab === 'notifications' && (
             <div className="bg-white dark:bg-gray-800 border border-[#f3f0f7] dark:border-gray-700 rounded-2xl p-6 space-y-5">
               <div>
@@ -326,7 +290,7 @@ function SettingsPage() {
                   Push Notifications
                 </h2>
                 <p className="text-sm text-gray-400 dark:text-gray-500">
-                  Receive instant VAPID Web Push alerts when offline without leaking message plaintext.
+                  Receive instant push notifications for new messages when you are away.
                 </p>
               </div>
 

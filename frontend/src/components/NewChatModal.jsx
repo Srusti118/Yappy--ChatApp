@@ -273,7 +273,7 @@ export function NewChatModal({ open, onClose }) {
               className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-bold transition-colors cursor-pointer"
             >
               {submitting
-                ? 'Creating Encrypted Group...'
+                ? 'Creating Group...'
                 : `Create Group (${selectedIds.length} selected)`}
             </button>
           </div>

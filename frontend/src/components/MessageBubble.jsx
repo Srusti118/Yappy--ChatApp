@@ -86,10 +86,10 @@ export function MessageBubble({
         setShowReactions(false)
       }}
     >
-      <div className={`flex items-end gap-2 max-w-[82%] sm:max-w-[70%] ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
+      <div className={`flex items-end gap-1 sm:gap-2 max-w-[92%] sm:max-w-[70%] min-w-0 ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
         {/* Message Bubble */}
         <div
-          className={`relative rounded-2xl px-4 py-2.5 shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-all ${
+          className={`relative min-w-0 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_1px_4px_rgba(0,0,0,0.04)] transition-all ${
             message.deletedForEveryone
               ? 'bg-gray-100 dark:bg-gray-800/60 text-gray-400 italic border border-gray-200/70 dark:border-gray-700'
               : isOwn
@@ -117,7 +117,7 @@ export function MessageBubble({
               <p className="font-bold text-purple-700 dark:text-purple-300 text-[11px]">
                 {message.replyTo.senderName || 'Message'}
               </p>
-              <p className="text-gray-600 dark:text-gray-300 truncate max-w-[220px]">
+              <p className="text-gray-600 dark:text-gray-300 truncate max-w-[180px] sm:max-w-[220px]">
                 {message.replyTo.decryptedPreview || message.replyTo.preview || '[Attachment]'}
               </p>
             </div>
@@ -133,7 +133,7 @@ export function MessageBubble({
                       key={`${att.url}-${idx}`}
                       type="button"
                       onClick={() => onOpenMedia?.(att)}
-                      className="block rounded-xl overflow-hidden max-w-[280px] cursor-pointer"
+                      className="block rounded-xl overflow-hidden w-full max-w-full sm:max-w-[280px] cursor-pointer"
                     >
                       <img
                         src={att.url}
@@ -150,7 +150,7 @@ export function MessageBubble({
                       key={`${att.url}-${idx}`}
                       src={att.url}
                       controls
-                      className="rounded-xl max-w-[280px] max-h-64 bg-black"
+                      className="rounded-xl w-full max-w-full sm:max-w-[280px] max-h-64 bg-black"
                     />
                   )
                 }
@@ -177,7 +177,7 @@ export function MessageBubble({
                   >
                     <FileText className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold truncate max-w-[170px]">{att.name}</p>
+                      <p className="text-xs font-bold truncate max-w-[140px] sm:max-w-[170px]">{att.name}</p>
                       <p className="text-[10px] text-gray-500">
                         {att.size ? `${Math.round(att.size / 1024)} KB` : 'File'}
                       </p>
@@ -192,7 +192,7 @@ export function MessageBubble({
           {/* Text + Inline timestamp & ticks */}
           <div className="flex flex-wrap items-end gap-x-2.5 gap-y-0.5">
             {message.decryptedText && (
-              <p className="text-[14px] leading-relaxed whitespace-pre-wrap break-words">
+              <p className="text-[14px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                 {message.decryptedText}
               </p>
             )}
@@ -210,7 +210,7 @@ export function MessageBubble({
 
         {/* Hover Action Trigger */}
         {!message.deletedForEveryone && (
-          <div className="relative opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-0.5 pb-1">
+          <div className="relative opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-0.5 pb-1 shrink-0">
             <button
               type="button"
               onClick={() => {

@@ -120,6 +120,55 @@ export async function getSubscriptionState() {
   return !!subscription
 }
 
+const notifiedMessageIds = new Set()
+
+/**
+ * Displays a local browser/Service Worker notification for an incoming message
+ * when the recipient is in another chat or the tab is backgrounded.
+ */
+export async function showLocalMessageNotification({ messageId, title, body, url = '/' }) {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+    return
+  }
+
+  if (messageId) {
+    if (notifiedMessageIds.has(messageId)) return
+    notifiedMessageIds.add(messageId)
+    if (notifiedMessageIds.size > 50) {
+      const oldest = notifiedMessageIds.values().next().value
+      notifiedMessageIds.delete(oldest)
+    }
+  }
+
+  const options = {
+    body: body || 'You have a new message',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    tag: messageId ? `yappy-msg-${messageId}` : 'yappy-msg',
+    data: { url },
+  }
+
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration()
+      if (reg?.showNotification) {
+        await reg.showNotification(title || 'yappy', options)
+        return
+      }
+    }
+    const notif = new Notification(title || 'yappy', options)
+    notif.onclick = () => {
+      window.focus()
+      if (url && window.location.pathname + window.location.search !== url) {
+        window.location.assign(url)
+      }
+      notif.close()
+    }
+  } catch {
+    // Ignore notification restrictions in unsupported contexts
+  }
+}
+
 /**
  * Triggers a test push notification from the backend to verify the pipeline.
  */

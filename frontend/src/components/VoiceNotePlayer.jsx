@@ -89,7 +89,7 @@ export function VoiceNotePlayer({ src, duration = 0, waveform = [], isOwn = fals
   }
 
   return (
-    <div className="flex items-center gap-2.5 min-w-[215px] max-w-[270px] py-1">
+    <div className="flex items-center gap-2 sm:gap-2.5 min-w-[170px] sm:min-w-[215px] w-full max-w-[240px] sm:max-w-[270px] py-1">
       <audio ref={audioRef} src={src} preload="metadata" />
       <button
         type="button"

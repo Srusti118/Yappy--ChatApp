@@ -20,6 +20,7 @@ router.post(
   conversationController.createGroupConversation
 )
 router.get('/:id', conversationController.getConversationById)
+router.delete('/:id', conversationController.deleteConversation)
 router.patch(
   '/:id',
   validate(conversationController.updateGroupSchema),

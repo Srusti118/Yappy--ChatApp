@@ -132,6 +132,26 @@ export const cacheMessages = async (messages) => {
 export const deleteCachedMessage = (id) =>
   runTx(STORES.MESSAGES, 'readwrite', (store) => store.delete(id))
 
+export const deleteCachedConversation = (id) =>
+  runTx(STORES.CONVERSATIONS, 'readwrite', (store) => store.delete(id))
+
+export const deleteCachedMessagesByConversation = async (conversationId) => {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORES.MESSAGES, 'readwrite')
+    const store = tx.objectStore(STORES.MESSAGES)
+    const index = store.index('by_conversation')
+    const req = index.getAllKeys(conversationId)
+    req.onsuccess = () => {
+      for (const key of req.result || []) {
+        store.delete(key)
+      }
+    }
+    tx.oncomplete = () => resolve()
+    tx.onerror = () => reject(tx.error)
+  })
+}
+
 // ── Local Call History Log ──
 export const saveCallHistoryEntry = (entry) =>
   runTx(STORES.CALL_HISTORY, 'readwrite', (store) => store.put(entry))

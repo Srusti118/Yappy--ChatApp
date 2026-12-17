@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import mongoose from 'mongoose'
 import Conversation from '../models/conversationModel.js'
+import Message from '../models/messageModel.js'
 import { User } from '../models/userModel.js'
 import AppError from '../utils/AppError.js'
 import {
@@ -287,4 +288,29 @@ export async function toggleGroupAdmin(req, res) {
 
   const [hydrated] = await hydrateConversations([conversation], req.userId)
   res.json({ conversation: hydrated })
+}
+
+export async function deleteConversation(req, res) {
+  const conversation = await assertConversationMember(req.params.id, req.userId)
+  const requesterId = String(req.userId)
+
+  if (conversation.isGroup && !conversation.admins.includes(requesterId)) {
+    throw new AppError('Forbidden: Only group admins can delete this group chat', 403)
+  }
+
+  const conversationId = conversation._id.toString()
+  const memberIds = [...conversation.members]
+
+  await Message.deleteMany({ conversationId: conversation._id })
+  await Conversation.deleteOne({ _id: conversation._id })
+
+  const io = req.app.get('io')
+  if (io) {
+    for (const memberId of memberIds) {
+      io.to(`user:${memberId}`).emit('conversation:removed', { conversationId })
+      io.in(`user:${memberId}`).socketsLeave(`conv:${conversationId}`)
+    }
+  }
+
+  res.json({ deleted: true, conversationId })
 }
