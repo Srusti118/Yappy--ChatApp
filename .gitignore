@@ -31,3 +31,4 @@ backend/db/data.json
 backend/.env
 frontend/.env
 frontend/.env.local
+backend/uploads/

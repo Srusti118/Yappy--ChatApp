@@ -4,10 +4,19 @@ export function notFound(req, res, next) {
 
 export function errorHandler(err, req, res, next) {
   const statusCode = err.statusCode || 500
-  const message = err.message || 'Something went wrong'
+  const isProd = process.env.NODE_ENV === 'production'
+
+  if (statusCode >= 500) {
+    console.error('[API Error]', err)
+  }
+
+  const message =
+    isProd && statusCode >= 500
+      ? 'Internal server error'
+      : err.message || 'Something went wrong'
 
   const response = { error: message }
-  if (err.details) {
+  if (err.details && (!isProd || statusCode < 500)) {
     response.details = err.details
   }
 

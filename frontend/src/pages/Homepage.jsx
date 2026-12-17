@@ -1,125 +1,91 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { Lock, Video, WifiOff, ShieldCheck } from 'lucide-react'
 import { useInstall } from '../context/InstallContext'
-
-function ChatBubbleIcon({ className }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  )
-}
-
-function ShieldCheckIcon({ className }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <polyline points="9 12 11 14 15 10" />
-    </svg>
-  )
-}
-
-function CloudOfflineIcon({ className }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-    </svg>
-  )
-}
+import { YappyLogo } from '../components/YappyLogo'
 
 function HomePage() {
-  const { currentUser } = useAuth()
   const { isInstallable, install } = useInstall()
 
   return (
-    <div className="space-y-8">
-      {/* Header section */}
-      <div className="border-b border-[#f3f0f7] dark:border-gray-800 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-gray-100 tracking-tight">
-            {currentUser ? `Welcome back, ${currentUser.username} 👋` : 'Welcome to Yappy'}
+    <div className="space-y-10 py-6">
+      {/* Hero Banner */}
+      <div className="bg-gradient-to-br from-purple-600 via-violet-600 to-indigo-700 text-white rounded-3xl p-8 md:p-12 shadow-xl relative overflow-hidden">
+        <div className="relative z-10 max-w-2xl space-y-5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 text-white text-xs font-bold backdrop-blur-sm">
+            <ShieldCheck className="w-4 h-4" />
+            End-to-End Encrypted Real-Time Messaging & Calling
+          </div>
+
+          <div className="bg-white/95 dark:bg-gray-900/95 w-fit px-5 py-3 rounded-2xl shadow-lg">
+            <YappyLogo size="md" showTagline />
+          </div>
+
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+            Private chats, crystal-clear WebRTC calls, offline-first PWA.
           </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Real-time messaging, PWA offline ready, and secure authentication
-          </p>
-        </div>
-
-        {!currentUser && (
-          <Link
-            to="/auth"
-            className="self-start sm:self-auto bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-[0_4px_12px_rgba(124,58,237,0.18)]"
-          >
-            Get Started
-          </Link>
-        )}
-      </div>
-
-      {/* Boilerplate Feature Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="bg-white dark:bg-gray-800 border border-[#f3f0f7] dark:border-gray-700 rounded-2xl p-6 shadow-[0_2px_10px_rgba(0,0,0,0.015)] space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-            <ChatBubbleIcon className="w-5 h-5" />
-          </div>
-          <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">Chat Architecture</h2>
-          <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-            Ready for WebSocket or Socket.io real-time chat rooms, direct messaging, and message persistence.
-          </p>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 border border-[#f3f0f7] dark:border-gray-700 rounded-2xl p-6 shadow-[0_2px_10px_rgba(0,0,0,0.015)] space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-green-50 dark:bg-green-950/20 text-green-600 dark:text-green-400 flex items-center justify-center">
-            <ShieldCheckIcon className="w-5 h-5" />
-          </div>
-          <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">Better Auth</h2>
-          <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-            Multi-factor authentication, secure HTTP-only cookies, password hashing, and Google OAuth login pre-configured.
-          </p>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 border border-[#f3f0f7] dark:border-gray-700 rounded-2xl p-6 shadow-[0_2px_10px_rgba(0,0,0,0.015)] space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-            <CloudOfflineIcon className="w-5 h-5" />
-          </div>
-          <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">PWA & Push Notifications</h2>
-          <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-            Offline service worker shell, Web Push notification endpoints, and standalone install prompt support.
-          </p>
-        </div>
-      </div>
-
-      {/* Main Action Banner / Chat Placeholder */}
-      <div className="bg-gradient-to-br from-purple-600 to-indigo-700 text-white rounded-3xl p-8 md:p-10 shadow-lg relative overflow-hidden">
-        <div className="relative z-10 max-w-xl space-y-4">
-          <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold backdrop-blur-sm">
-            Ready to Build
-          </span>
-          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-            Your chat app foundation is ready
-          </h2>
-          <p className="text-sm text-purple-100 leading-relaxed">
-            The boilerplate is clean and ready. Add your chat schemas, state, and real-time messaging to start building.
+          <p className="text-sm md:text-base text-purple-100 leading-relaxed">
+            Built with client-side ECDH (P-256) + AES-GCM (256-bit) encryption, peer-to-peer voice, video & screen sharing, real-time Socket.IO messaging, and IndexedDB offline sync.
           </p>
 
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
-              to="/settings"
-              className="bg-white text-purple-700 hover:bg-purple-50 px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm"
+              to="/auth"
+              className="bg-white text-purple-700 hover:bg-purple-50 px-6 py-3 rounded-xl text-sm font-extrabold transition-all shadow-md"
             >
-              App Settings
+              Start Yapping
             </Link>
             {isInstallable && (
               <button
+                type="button"
                 onClick={install}
-                className="bg-white/15 hover:bg-white/25 text-white border border-white/20 px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                className="bg-white/15 hover:bg-white/25 text-white border border-white/25 px-5 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer"
               >
-                Install App
+                Install PWA
               </button>
             )}
           </div>
         </div>
 
-        {/* Decorative background shape */}
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div className="absolute -right-16 -bottom-16 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+      </div>
+
+      {/* Capabilities Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white dark:bg-gray-800 border border-[#f1eef7] dark:border-gray-700 rounded-2xl p-6 shadow-xs space-y-3">
+          <div className="w-11 h-11 rounded-xl bg-purple-50 dark:bg-purple-950/30 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+            <Lock className="w-5 h-5" />
+          </div>
+          <h2 className="text-base font-extrabold text-gray-900 dark:text-gray-100">
+            Zero-Knowledge E2EE
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+            Web Crypto API with ECDH (P-256) key exchange and AES-GCM (256-bit) ciphers. Serialized JWK keys remain in IndexedDB so plaintext never leaves your device.
+          </p>
+        </div>
+
+        <div className="bg-white dark:bg-gray-800 border border-[#f1eef7] dark:border-gray-700 rounded-2xl p-6 shadow-xs space-y-3">
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <Video className="w-5 h-5" />
+          </div>
+          <h2 className="text-base font-extrabold text-gray-900 dark:text-gray-100">
+            WebRTC Calls & Screen Share
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+            Peer-to-peer audio calls, video calls, and screen sharing over WebRTC with Socket.IO signaling, synchronized mic/camera toggles, and local call history logging.
+          </p>
+        </div>
+
+        <div className="bg-white dark:bg-gray-800 border border-[#f1eef7] dark:border-gray-700 rounded-2xl p-6 shadow-xs space-y-3">
+          <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <WifiOff className="w-5 h-5" />
+          </div>
+          <h2 className="text-base font-extrabold text-gray-900 dark:text-gray-100">
+            Offline-First PWA & Push
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+            IndexedDB message queueing, Background Sync on reconnect, Better Auth 30-day sessions with local caching, and VAPID Web Push notifications.
+          </p>
+        </div>
       </div>
     </div>
   )

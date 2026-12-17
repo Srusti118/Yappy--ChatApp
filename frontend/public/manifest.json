@@ -1,12 +1,17 @@
 {
-  "name": "Yappy - Chat App",
-  "short_name": "Yappy",
-  "description": "A modern real-time chat application.",
+  "name": "yappy - happy yapping.",
+  "short_name": "yappy",
+  "description": "Encrypted real-time messaging, voice & video calling PWA.",
   "theme_color": "#7c3aed",
-  "background_color": "#111827",
+  "background_color": "#fdfcff",
   "display": "standalone",
   "start_url": "/",
   "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
     {
       "src": "/icons/icon-192.png",
       "sizes": "192x192",
@@ -24,14 +29,14 @@
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Yappy on Desktop"
+      "label": "yappy on Desktop"
     },
     {
       "src": "/screenshots/screenshot-mobile.png",
       "sizes": "390x844",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Yappy on Mobile"
+      "label": "yappy on Mobile"
     }
   ]
 }
